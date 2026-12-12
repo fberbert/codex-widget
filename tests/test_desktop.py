@@ -35,8 +35,8 @@ class DesktopIntegrationTests(unittest.TestCase):
                         "[Desktop Entry]",
                         "Type=Application",
                         "Name=Codex Widget",
-                        "Exec=/home/fabio/projetos/codex-widget/.venv/bin/codex-widget %u",
-                        "Icon=/home/fabio/projetos/codex-widget/assets/codex_logo.png",
+                        f"Exec={root / 'missing' / 'codex-widget'} %u",
+                        f"Icon={root / 'missing' / 'codex_logo.png'}",
                         "Terminal=false",
                         "",
                     )
@@ -56,7 +56,7 @@ class DesktopIntegrationTests(unittest.TestCase):
             self.assertIn("Icon=codex-widget\n", text)
             self.assertIn("StartupWMClass=codex-widget\n", text)
             self.assertIn("Exec=/usr/bin/codex-widget\n", text)
-            self.assertNotIn("/home/fabio/", text)
+            self.assertNotIn(str(root / "missing"), text)
             for size in (48, 256, 512):
                 installed = root / "icons" / "hicolor" / f"{size}x{size}" / "apps" / "codex-widget.png"
                 self.assertTrue(installed.is_file(), installed)
