@@ -339,6 +339,36 @@ class PanelWidthAndPlacementTests(unittest.TestCase):
             self.assertTrue(collapsed._close_button.isVisible())
             collapsed.close()
 
+    def test_minimized_codex_prefers_short_window_then_weekly(self) -> None:
+        from codex_widget.usage import CodexUsage, UsageWindow
+        from codex_widget.view_model import build_codex_card
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            widget = CodexUsageWidget(
+                auth_file=root / "missing-auth.json",
+                base_url="http://127.0.0.1:1",
+                ui_state_file=root / "ui.json",
+                deepseek_state_file=root / "deepseek.json",
+            )
+            self.addCleanup(widget.close)
+            for short, weekly, expected in (
+                (25, 7, "75%"),
+                (None, 7, "93%"),
+                (100, 7, "0%"),
+                (None, None, "Indisponível"),
+            ):
+                with self.subTest(short=short, weekly=weekly):
+                    usage = CodexUsage(
+                        short_window=UsageWindow(used_percent=short, reset_at=None, window_seconds=18000)
+                        if short is not None else None,
+                        weekly=UsageWindow(used_percent=weekly, reset_at=None, window_seconds=604800)
+                        if weekly is not None else None,
+                        plan_type="pro",
+                    )
+                    widget._handle_usage_loaded(build_codex_card(usage))
+                    self.assertEqual(widget._badge._values["Codex"].text(), expected)
+
     def test_active_shortcut_keeps_only_cards_with_live_metrics(self) -> None:
         from codex_widget.view_model import MetricCardModel
 

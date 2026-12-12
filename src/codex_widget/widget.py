@@ -1026,11 +1026,14 @@ class CodexUsageWidget(QtWidgets.QWidget):
         )
 
     def _update_badge(self) -> None:
-        codex = (
-            self._codex_model.primary_value.replace(" restantes", "")
-            if self._codex_model is not None
-            else "—"
-        )
+        codex = "—"
+        if self._codex_model is not None:
+            value = (
+                self._codex_model.primary_value
+                if self._codex_model.primary_percent is not None
+                else self._codex_model.secondary_value
+            )
+            codex = value.replace(" restantes", "")
         claude = (
             self._claude_model.primary_value.replace(" restantes", "")
             if self._claude_model is not None
